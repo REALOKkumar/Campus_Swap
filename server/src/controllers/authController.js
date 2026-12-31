@@ -11,10 +11,12 @@ function sendAuthCookie(res, userId) {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });
 
+  const isProd = process.env.NODE_ENV === 'production';
+
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    sameSite: isProd ? 'none' : 'lax',
+    secure: isProd,
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
@@ -98,10 +100,11 @@ const login = asyncHandler(async (req, res) => {
 });
 
 const logout = asyncHandler(async (req, res) => {
+  const isProd = process.env.NODE_ENV === 'production';
   res.clearCookie(COOKIE_NAME, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    sameSite: isProd ? 'none' : 'lax',
+    secure: isProd,
   });
   res.status(200).json({ ok: true, message: 'Logged out.' });
 });

@@ -13,18 +13,21 @@ const { registerChatSocket } = require('./sockets/chatSocket');
 const { ApiError } = require('./utils/ApiError');
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
+
+const allowedOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+    origin: allowedOrigin,
     credentials: true,
   },
 });
 
 app.use(
   cors({
-    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+    origin: allowedOrigin,
     credentials: true,
   })
 );
@@ -58,13 +61,12 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => console.log(`Server running on ${PORT}`));
 
 async function startServer() {
   try {
     await connectToDB(process.env.MONGO_URI);
     server.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
+      console.log(`Server running on port ${PORT}`);
     });
   } catch (err) {
     console.error('Startup failed:', err.message);
