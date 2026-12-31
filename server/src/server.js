@@ -65,7 +65,11 @@ const PORT = process.env.PORT || 5000;
 async function startServer() {
   try {
     await connectToDB(process.env.MONGO_URI);
+<<<<<<< HEAD
     server.listen(PORT, () => {
+=======
+    server.listen(PORT, '0.0.0.0', () => {
+>>>>>>> 87b1c3dab1b322a2267578052de0cb46ff49e0b2
       console.log(`Server running on port ${PORT}`);
     });
   } catch (err) {
