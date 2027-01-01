@@ -1,6 +1,6 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { authApi } from '../api/authApi';
-import { setUnauthorizedHandler } from '../api/client';
+import { setAuthToken, setUnauthorizedHandler } from '../api/client';
 
 export const AuthContext = createContext(null);
 
@@ -28,6 +28,7 @@ export function AuthProvider({ children }) {
       const data = await authApi.me();
       setUser(normalizeUser(data.user));
     } catch {
+      setAuthToken(null);
       setUser(null);
     } finally {
       setLoading(false);
@@ -40,6 +41,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const data = await authApi.login(credentials);
+    if (data.token) setAuthToken(data.token);
     const normalized = normalizeUser(data.user);
     setUser(normalized);
     setSessionExpiredMessage('');
@@ -48,6 +50,7 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (payload) => {
     const data = await authApi.register(payload);
+    if (data.token) setAuthToken(data.token);
     const normalized = normalizeUser(data.user);
     setUser(normalized);
     setSessionExpiredMessage('');
@@ -58,6 +61,7 @@ export function AuthProvider({ children }) {
     try {
       await authApi.logout();
     } finally {
+      setAuthToken(null);
       setUser(null);
       setSessionExpiredMessage('');
     }

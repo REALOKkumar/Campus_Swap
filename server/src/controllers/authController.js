@@ -19,6 +19,8 @@ function sendAuthCookie(res, userId) {
     secure: isProd,
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
+
+  return token;
 }
 
 const register = asyncHandler(async (req, res) => {
@@ -53,10 +55,11 @@ const register = asyncHandler(async (req, res) => {
     isVerified: true, // Flip to false when adding email OTP verification
   });
 
-  sendAuthCookie(res, user._id);
+  const token = sendAuthCookie(res, user._id);
 
   res.status(201).json({
     ok: true,
+    token,
     user: {
       id: user._id,
       name: user.name,
@@ -84,10 +87,11 @@ const login = asyncHandler(async (req, res) => {
     throw new ApiError(401, 'Invalid email or password.');
   }
 
-  sendAuthCookie(res, user._id);
+  const token = sendAuthCookie(res, user._id);
 
   res.status(200).json({
     ok: true,
+    token,
     user: {
       id: user._id,
       name: user.name,

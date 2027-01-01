@@ -109,7 +109,7 @@ export function Home() {
               Find calculators, books, cycles &amp; hostel gear on campus.
             </h1>
             <p className="text-sm text-indigo-100 sm:text-base">
-              Negotiate directly with verified `@mnnit.ac.in` students and release payment only at
+              Negotiate directly with verified @mnnit.ac.in students and release payment only at
               physical handover via 4-digit OTP.
             </p>
           </div>

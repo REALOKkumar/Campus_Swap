@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { io } from 'socket.io-client';
+import { getAuthToken } from '../api/client';
 import { useAuth } from '../hooks/useAuth';
 
 const SOCKET_URL =
@@ -28,8 +29,10 @@ export function SocketProvider({ children }) {
       return;
     }
 
+    const token = getAuthToken();
     const instance = io(SOCKET_URL, {
       withCredentials: true,
+      auth: token ? { token } : undefined,
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionAttempts: 8,
